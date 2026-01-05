@@ -1,0 +1,22 @@
+{
+  "name": "vynce_backend",
+  "version": "1.0.0",
+  "description": "Backend for Vynce",
+  "license": "ISC",
+  "author": "Le Nguyen Gia Quan",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node  src/server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.10.1"
+  }
+}
