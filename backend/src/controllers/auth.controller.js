@@ -10,6 +10,11 @@ export const signup = async (req, res) => {
       return res.status(400).json({ message: "All fields are required" });
     }
 
+    const normalizeEmail =
+      typeof email === "string" ? email.trim().toLocaleLowerCase() : "";
+      
+    const trimmedFullName = typeof fullName === "string" ? fullName.trim() : "";
+
     if (password.length < 6) {
       return res
         .status(400)
@@ -18,11 +23,11 @@ export const signup = async (req, res) => {
 
     // Check email valid format
     const emailRegex = /^[\w\-\.]+@([\w-]+\.)+[\w-]{2,}$/gm;
-    if (!emailRegex.test(email)) {
+    if (!emailRegex.test(normalizeEmail)) {
       return res.status(400).json({ message: "Invalid email format" });
     }
 
-    const user = await User.findOne({ email: email });
+    const user = await User.findOne({ email: normalizeEmail });
     if (user) {
       return res.status(400).json({ message: "Email already exists" });
     }
@@ -32,20 +37,21 @@ export const signup = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     const newUser = new User({
-      email: email,
-      fullName: fullName,
+      email: normalizeEmail,
+      fullName: trimmedFullName,
       password: hashedPassword,
     });
-    if (newUser) {
-      generateToken(newUser._id, res);
 
-      await newUser.save();
+    if (newUser) {
+      const savedUser = await newUser.save();
+
+      generateToken(savedUser._id, res);
 
       return res.status(201).json({
-        _id: newUser._id,
-        fullName: newUser.fullName,
-        email: newUser.email,
-        profilePic: newUser.profilePic,
+        _id: savedUser._id,
+        fullName: savedUser.fullName,
+        email: savedUser.email,
+        profilePic: savedUser.profilePic,
       });
     } else {
       return res.status(400).json({ message: "Invalid user" });
