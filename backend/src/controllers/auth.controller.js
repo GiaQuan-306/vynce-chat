@@ -1,6 +1,10 @@
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
+import dotenv from "dotenv";
 import { generateToken } from "../lib/utils.js";
+import { sendWelcomeEmail } from "../emails/emailHandlers.js";
+
+dotenv.config();
 
 export const signup = async (req, res) => {
   const { fullName, email, password } = req.body;
@@ -12,7 +16,7 @@ export const signup = async (req, res) => {
 
     const normalizeEmail =
       typeof email === "string" ? email.trim().toLocaleLowerCase() : "";
-      
+
     const trimmedFullName = typeof fullName === "string" ? fullName.trim() : "";
 
     if (password.length < 6) {
@@ -22,7 +26,7 @@ export const signup = async (req, res) => {
     }
 
     // Check email valid format
-    const emailRegex = /^[\w\-\.]+@([\w-]+\.)+[\w-]{2,}$/gm;
+    const emailRegex = /^[\w.-]+@([\w-]+\.)+[\w-]{2,}$/;
     if (!emailRegex.test(normalizeEmail)) {
       return res.status(400).json({ message: "Invalid email format" });
     }
@@ -47,12 +51,22 @@ export const signup = async (req, res) => {
 
       generateToken(savedUser._id, res);
 
-      return res.status(201).json({
+      res.status(201).json({
         _id: savedUser._id,
         fullName: savedUser.fullName,
         email: savedUser.email,
         profilePic: savedUser.profilePic,
       });
+
+      try {
+        await sendWelcomeEmail(
+          savedUser.email,
+          savedUser.fullName,
+          process.env.CLIENT_URL
+        );
+      } catch (error) {
+        console.error("Falied to send welcome email: ", error);
+      }
     } else {
       return res.status(400).json({ message: "Invalid user" });
     }
