@@ -77,9 +77,31 @@ export const signup = async (req, res) => {
 };
 
 export const login = async (req, res) => {
-  res.send("login endpoint");
+  const { email, password } = req.body;
+
+  try {
+    if (!email || !password) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
+
+    const user = await User.findOne({ email });
+    if (!user) return res.status(400).json({ message: "Invalid credentials" });
+
+    const isCorrectPassword = await bcrypt.compare(password, user.password);
+    if (!isCorrectPassword) {
+      return res.status(400).json({ message: "Invalid credentials" });
+    }
+
+    generateToken(user._id, res);
+
+    return res.status(200).json({ message: "Login successfully" });
+  } catch (error) {
+    console.error("Error in login controller: ", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
 };
 
-export const logout = async (req, res) => {
-  res.send("logout endpoint");
+export const logout = (_, res) => {
+  res.cookie("jwt", "", { maxAge: 0 }); // Set cookie to empty
+  return res.status(200).json({ message: "Logout successfully" });
 };
