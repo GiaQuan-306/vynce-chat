@@ -105,3 +105,8 @@ export const logout = (_, res) => {
   res.cookie("jwt", "", { maxAge: 0 }); // Set cookie to empty
   return res.status(200).json({ message: "Logout successfully" });
 };
+
+
+export const updateProfile = (req, res) => {
+  
+}
