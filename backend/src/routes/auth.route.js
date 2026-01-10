@@ -6,8 +6,11 @@ import {
   updateProfile,
 } from "../controllers/auth.controller.js";
 import { protectRoute } from "../middlewares/auth.middleware.js";
+import { arcjetProtection } from "../middlewares/arcjet.middleware.js";
 
 const router = Router();
+
+router.use(arcjetProtection); // Use arcjetProtection on every api endpoint
 
 router.post("/signup", signup);
 
