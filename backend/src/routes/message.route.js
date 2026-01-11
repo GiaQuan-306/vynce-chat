@@ -1,8 +1,23 @@
 import { Router } from "express";
-import { send } from "../controllers/message.controller.js";
+import {
+  sendMessage,
+  getAllContacts,
+  getChatPartners,
+  getMessageByUserId,
+} from "../controllers/message.controller.js";
+import { protectRoute } from "../middlewares/auth.middleware.js";
+import { arcjetProtection } from "../middlewares/arcjet.middleware.js";
 
-const router = Router()
+const router = Router();
 
-router.get("/send", send)
+router.use(arcjetProtection, protectRoute); // Use arcjetProtection, protectRoute on every endpoints
+
+router.get("/contacts", getAllContacts);
+
+router.get("/chats", getChatPartners);
+
+router.get("/:id", getMessageByUserId);
+
+router.post("/send/:id", sendMessage);
 
 export default router;

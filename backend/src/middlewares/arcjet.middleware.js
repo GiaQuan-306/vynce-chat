@@ -7,24 +7,24 @@ export const arcjetProtection = async (req, res, next) => {
 
     if (decision.isDenied()) {
       if (decision.reason.isRateLimit()) {
-        res.status(429).json({ message: "Too Many Request" });
+        return res.status(429).json({ message: "Too Many Request" });
       } else if (decision.reason.isBot()) {
-        res.status(403).json({ message: "No Bot Allowed" });
+        return res.status(403).json({ message: "No Bot Allowed" });
       } else {
-        res.status(403).json({ message: "Forbidden" });
+        return res.status(403).json({ message: "Forbidden" });
       }
     }
 
     if (decision.results.some(isSpoofedBot)) {
-      res.status(403).json({
+      return res.status(403).json({
         error: "Spoofed Bot detected",
         message: "Malicious Bot activity detected",
       });
     }
 
-    next();
+    return next();
   } catch (error) {
     console.error("Arcjet Protection error: ", error);
-    next();
+    return next();
   }
 };

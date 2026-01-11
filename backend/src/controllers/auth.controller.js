@@ -124,7 +124,7 @@ export const updateProfile = async (req, res) => {
       { new: true }
     );
 
-    res.status(200).json(updatedUser);
+    return res.status(200).json(updatedUser);
   } catch (error) {
     console.error("Error in updateProfile: ", error);
     return res.status(500).json({ message: "Internal server error" });
