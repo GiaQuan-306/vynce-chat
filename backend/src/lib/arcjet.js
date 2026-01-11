@@ -9,7 +9,7 @@ const aj = arcjet({
     shield({ mode: "LIVE" }),
 
     detectBot({
-      mode: "LIVE",
+      mode: process.env.ARCJET_ENV === "development" ? "DRY_RUN" : "LIVE",
       allow: [
         "CATEGORY:SEARCH_ENGINE",
         //"CATEGORY:MONITOR", // Uptime monitoring services

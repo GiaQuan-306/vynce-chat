@@ -16,7 +16,7 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       require: true,
-      minLength: 6,
+      minlength: 6,
     },
 
     profilePic: {
@@ -29,4 +29,4 @@ const userSchema = new mongoose.Schema(
 
 const User = mongoose.model("User", userSchema);
 
-export default User
+export default User;
