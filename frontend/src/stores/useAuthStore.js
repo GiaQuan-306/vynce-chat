@@ -1,10 +1,11 @@
 import { create } from "zustand";
 import { axiosInstance } from "../lib/axios.js";
-import axios from "axios";
+import toast from "react-hot-toast";
 
 export const useAuthStore = create((set) => ({
   authUser: null,
   isCheckingAuth: true,
+  isSigningUp: false,
 
   checkAuth: async () => {
     try {
@@ -15,6 +16,22 @@ export const useAuthStore = create((set) => ({
       set({ authUser: null });
     } finally {
       set({ isCheckingAuth: false });
+    }
+  },
+
+  signup: async (data) => {
+    set({ isSigningUp: true });
+
+    try {
+      const response = await axiosInstance.post("/auth/signup", data);
+      set({ authUser: response.data });
+
+      toast.success("Create account successfully");
+    } catch (error) {
+      toast.error(error.response.data.message);
+      set({ authUser: null });
+    } finally {
+      set({ isSigningUp: false });
     }
   },
 }));
