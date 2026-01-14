@@ -1,11 +1,12 @@
 import { Navigate, Route, Routes } from "react-router";
 import { useEffect } from "react";
+import { Toaster } from "react-hot-toast";
 
 import ChatPage from "./pages/ChatPage";
 import SignupPage from "./pages/SignupPage";
 import LoginPage from "./pages/LoginPage";
 import { useAuthStore } from "./stores/useAuthStore";
-import { PageLoader } from "./components/PageLoader";
+import PageLoader from "./components/PageLoader";
 
 function App() {
   const { authUser, isCheckingAuth, checkAuth } = useAuthStore();
@@ -39,6 +40,8 @@ function App() {
           element={!authUser ? <LoginPage /> : <Navigate to={"/"} />}
         ></Route>
       </Routes>
+
+      <Toaster />
     </div>
   );
 }
