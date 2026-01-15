@@ -6,6 +6,8 @@ export const useAuthStore = create((set) => ({
   authUser: null,
   isCheckingAuth: true,
   isSigningUp: false,
+  isLoggingIn: false,
+  isLoggingOut: false,
 
   checkAuth: async () => {
     try {
@@ -32,6 +34,36 @@ export const useAuthStore = create((set) => ({
       set({ authUser: null });
     } finally {
       set({ isSigningUp: false });
+    }
+  },
+
+  login: async (data) => {
+    set({ isLoggingIn: true });
+
+    try {
+      const response = await axiosInstance.post("/auth/login", data);
+      set({ authUser: response.data });
+
+      toast.success("Log In successfully");
+    } catch (error) {
+      toast.error(error.response.data.message);
+      set({ authUser: null });
+    } finally {
+      set({ isLoggingIn: false });
+    }
+  },
+
+  logout: async () => {
+    set({ isLoggingOut: true });
+    try {
+      const response = await axiosInstance.post("/auth/logout");
+      set({ authUser: null });
+
+      toast.success("Log Out successfully");
+    } catch (error) {
+      toast.error(error.response.data.message);
+    } finally {
+      set({ isLoggingOut: false });
     }
   },
 }));
