@@ -9,7 +9,6 @@ import { ChatContainer } from "../components/ChatContainer";
 import { NoConversationPlaceHolder } from "../components/NoConversationPlaceHolder";
 
 function ChatPage() {
-  const { isLoggingOut, logout } = useAuthStore();
   const { activeTab, selectedUser } = useChatStore();
 
   return (
