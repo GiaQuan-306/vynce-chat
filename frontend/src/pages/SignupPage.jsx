@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuthStore } from "../stores/useAuthStore";
-import BorderAnimatedContainer from "../components/BorderAnimatedContainer";
+import { BorderAnimatedContainer } from "../components/BorderAnimatedContainer";
 import {
   MessageCircleIcon,
   LockIcon,
