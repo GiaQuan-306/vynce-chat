@@ -1,4 +1,3 @@
-import { useAuthStore } from "../stores/useAuthStore";
 import { BorderAnimatedContainer } from "../components/BorderAnimatedContainer";
 import { useChatStore } from "../stores/useChatStore";
 import { ProfileHeader } from "../components/ProfileHeader";
@@ -6,7 +5,7 @@ import { ActiveTabSwitch } from "../components/AciveTabSwitch";
 import { ChatList } from "../components/ChatList";
 import { ContactList } from "../components/ContactList";
 import { ChatContainer } from "../components/ChatContainer";
-import { NoConversationPlaceHolder } from "../components/NoConversationPlaceHolder";
+import { NoConversationPlaceholder } from "../components/NoConversationPlaceHolder";
 
 function ChatPage() {
   const { activeTab, selectedUser } = useChatStore();
@@ -26,7 +25,7 @@ function ChatPage() {
 
         {/* RIGHT SIDE */}
         <div className="flex-1 flex flex-col bg-slate-900/50 backdrop-blur-sm">
-          {selectedUser ? <ChatContainer /> : <NoConversationPlaceHolder />}
+          {selectedUser ? <ChatContainer /> : <NoConversationPlaceholder />}
         </div>
       </BorderAnimatedContainer>
     </div>
