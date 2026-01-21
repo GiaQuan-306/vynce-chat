@@ -29,8 +29,8 @@ export const getChatPartners = async (req, res) => {
         (await messages).map((msg) =>
           msg.senderId.toString() === loggedInUserId.toString()
             ? msg.receiverId.toString()
-            : msg.senderId.toString()
-        )
+            : msg.senderId.toString(),
+        ),
       ),
     ];
 
@@ -98,7 +98,7 @@ export const sendMessage = async (req, res) => {
       image: imageUrl,
     });
 
-    newMessage.save();
+    await newMessage.save();
 
     return res.status(201).json(newMessage);
   } catch (error) {

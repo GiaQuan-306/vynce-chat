@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useAuthStore } from "../stores/useAuthStore";
 import { useChatStore } from "../stores/useChatStore";
 import { NoChatHistoryPlaceholder } from "./NoChatHistoryPlaceHolder";
@@ -10,10 +10,17 @@ export const ChatContainer = () => {
   const { selectedUser, messages, getMessagesByUserId, isMessageLoading } =
     useChatStore();
   const { authUser } = useAuthStore();
+  const messageEndRef = useRef(null);
 
   useEffect(() => {
     getMessagesByUserId(selectedUser._id);
   }, [getMessagesByUserId, selectedUser]);
+
+  useEffect(() => {
+    if (messageEndRef.current) {
+      messageEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages]);
 
   return (
     <>
@@ -39,11 +46,15 @@ export const ChatContainer = () => {
 
                   {message.text && <p className="mt-2">{message.text}</p>}
                   <p className="text-xs mt-1 opacity-75 flex items-center gap-1">
-                    {new Date(message.createdAt).toISOString().slice(11, 16)}
+                    {new Date(message.createdAt).toLocaleTimeString(undefined, {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </p>
                 </div>
               </div>
             ))}
+            <div ref={messageEndRef}></div>
           </div>
         ) : isMessageLoading ? (
           <MessagesLoadingSkeleton />
