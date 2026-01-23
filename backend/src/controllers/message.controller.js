@@ -29,8 +29,8 @@ export const getChatPartners = async (req, res) => {
         (await messages).map((msg) =>
           msg.senderId.toString() === loggedInUserId.toString()
             ? msg.receiverId.toString()
-            : msg.senderId.toString()
-        )
+            : msg.senderId.toString(),
+        ),
       ),
     ];
 
@@ -87,7 +87,19 @@ export const sendMessage = async (req, res) => {
 
     let imageUrl;
     if (image) {
-      const uploadResponse = await cloudinary.uploader.upload(image);
+      const uploadResponse = await cloudinary.uploader.upload(image, {
+        folder: `vynce/chat/images`,
+        resource_type: "image",
+        allowed_formats: ["jpg", "jpeg", "png", "webp"],
+        transformation: {
+          width: 1280,
+          height: 1280,
+          crop: "limit",
+          quality: "auto",
+          fetch_format: "auto",
+          angle: "exif",
+        },
+      });
       imageUrl = uploadResponse.secure_url;
     }
 
@@ -98,7 +110,7 @@ export const sendMessage = async (req, res) => {
       image: imageUrl,
     });
 
-    newMessage.save();
+    await newMessage.save();
 
     return res.status(201).json(newMessage);
   } catch (error) {

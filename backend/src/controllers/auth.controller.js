@@ -95,7 +95,13 @@ export const login = async (req, res) => {
 
     generateToken(user._id, res);
 
-    return res.status(200).json({ message: "Login successfully" });
+    return res.status(200).json({
+      _id: user._id,
+      email: user.email,
+      fullName: user.fullName,
+      profilePic: user.profilePic,
+      createdAt: user.createdAt,
+    });
   } catch (error) {
     console.error("Error in login controller: ", error);
     return res.status(500).json({ message: "Internal server error" });
@@ -116,13 +122,21 @@ export const updateProfile = async (req, res) => {
 
     const userId = req.user._id;
 
-    const uploadResponse = await cloudinary.uploader.upload(profilePic);
+    const uploadResponse = await cloudinary.uploader.upload(profilePic, {
+      folder: `vynce/users/${userId}`,
+      public_id: "avatar",
+      overwrite: true,
+    });
 
     const updatedUser = await User.findByIdAndUpdate(
       userId,
       { profilePic: uploadResponse.secure_url },
       { new: true }
     );
+
+    if (!updatedUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
 
     return res.status(200).json(updatedUser);
   } catch (error) {
