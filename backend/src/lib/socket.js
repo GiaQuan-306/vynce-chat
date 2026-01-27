@@ -17,6 +17,11 @@ const io = new Server(server, {
 // Apply socketAuthMiddleware to all socket connections
 io.use(socketAuthMiddleware);
 
+// Check if user is online or not
+export function getReceiverSocketId(userId) {
+  return userSocketMap[userId];
+}
+
 // Storing online users
 const userSocketMap = {}; // userId:socketId
 
@@ -29,7 +34,7 @@ io.on("connection", (socket) => {
   // io.emit() is used to send events to all connected clients
   io.emit("getOnlineUsers", Object.keys(userSocketMap));
 
-  // with socket.on we listen for events from clients
+  // with socket.on => listen for events from clients
   socket.on("disconnect", () => {
     console.log("A user disconnected", socket.user?.fullName);
     delete userSocketMap[userId];
