@@ -94,7 +94,8 @@ export const useAuthStore = create((set, get) => ({
 
   connectSocket: () => {
     const { authUser } = get();
-    if (!authUser || get().socket?.connected) return;
+    const existing = get().socket;
+    if (!authUser || existing?.connected || existing?.active) return;
 
     const socket = io(BASE_URL, { withCredentials: true });
     socket.connect();
