@@ -7,13 +7,23 @@ import { ChatHeader } from "./ChatHeader";
 import { MessagesLoadingSkeleton } from "./MessageLoadingSkeleton";
 
 export const ChatContainer = () => {
-  const { selectedUser, messages, getMessagesByUserId, isMessageLoading } =
-    useChatStore();
+  const {
+    selectedUser,
+    messages,
+    getMessagesByUserId,
+    isMessageLoading,
+    subscribeToMessages,
+    unSubscribeToMessages,
+  } = useChatStore();
   const { authUser } = useAuthStore();
   const messageEndRef = useRef(null);
 
   useEffect(() => {
     getMessagesByUserId(selectedUser._id);
+    subscribeToMessages();
+
+    // Cleanup
+    return () => unSubscribeToMessages();
   }, [getMessagesByUserId, selectedUser]);
 
   useEffect(() => {
