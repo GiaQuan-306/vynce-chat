@@ -97,19 +97,19 @@ Lucide
 
 🏗 Architecture Overview
 ---
-Frontend (React)
-        │
-        │ HTTP / WebSocket
-        ▼
-Backend (Express + Socket.IO)
-        │
-        ▼
-Database (MongoDB)
+    Frontend (React)
+            │
+            │ HTTP / WebSocket
+            ▼
+    Backend (Express + Socket.IO)
+            │
+            ▼
+    Database (MongoDB)
 
-External Services
- ├── Cloudinary (image storage)
- ├── Resend (email service)
- └── Arcjet (security & rate limiting)
+    External Services
+     ├── Cloudinary (image storage)
+     ├── Resend (email service)
+     └── Arcjet (security & rate limiting)
 
 ⚙️ Installation
 ---
@@ -134,17 +134,24 @@ Create a .env file inside the backend directory.
 
 Example:
 
-    PORT=5000
+    PORT=3000
     
-    MONGO_URI=
+    MONGODB_URI=
+    
+    NODE_ENV=development
     
     JWT_SECRET=
+    
+    CLIENT_URL=http://localhost:5173
+    
+    RESEND_KEY=
+    
+    EMAIL_FROM=
+    EMAIL_FROM_NAME=
     
     CLOUDINARY_CLOUD_NAME=
     CLOUDINARY_API_KEY=
     CLOUDINARY_API_SECRET=
-    
-    RESEND_API_KEY=
     
     ARCJET_KEY=
     ARCJET_ENV=development
