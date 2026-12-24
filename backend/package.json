@@ -6,9 +6,10 @@
   "author": "Le Nguyen Gia Quan",
   "type": "module",
   "main": "server.js",
+  "engines": { "node": "^22.21.0 || >=24.5.0" },
   "scripts": {
     "dev": "node --watch src/server.js",
-    "start": "node  src/server.js"
+    "start": "node src/server.js"
   },
   "dependencies": {
     "@arcjet/inspect": "^1.0.0-beta.10",
@@ -20,7 +21,7 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.10.1",
+    "mongoose": "^9.13.6",
     "resend": "^6.0.2",
     "socket.io": "^4.8.1"
   }
