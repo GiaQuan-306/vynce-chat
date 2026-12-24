@@ -1,44 +1,26 @@
 import { useEffect } from "react";
 import { useChatStore } from "../stores/useChatStore";
 import { UsersLoadingSkeleton } from "./UsersLoadingSkeleton";
-import { useAuthStore } from "../stores/useAuthStore";
+import { ConversationListItem } from "./ConversationListItem";
 
 export const ContactList = () => {
-  const { allContacts, isUserLoading, getAllContacts, setSelectedUser } =
-    useChatStore();
-  const { onlineUsers } = useAuthStore();
+  const { allContacts, isContactLoading, contactCursor, getAllContacts } = useChatStore();
 
   useEffect(() => {
     getAllContacts();
   }, [getAllContacts]);
 
-  if (isUserLoading) return <UsersLoadingSkeleton />;
+  if (isContactLoading && allContacts.length === 0) return <UsersLoadingSkeleton />;
 
   return (
     <>
-      {allContacts.map((contact) => (
-        <div
-          key={contact._id}
-          className="bg-cyan-500/10 p-4 rounded-lg cursor-pointer hover:bg-cyan-500/20 transition-colors"
-          onClick={() => setSelectedUser(contact)}
-        >
-          <div className="flex items-center gap-3">
-            <div
-              className={`avatar ${onlineUsers.includes(String(contact._id)) ? "online" : "offline"}`}
-            >
-              <div className="size-12 rounded-full">
-                <img
-                  src={contact.profilePic || "/avatar.png"}
-                  alt={contact.fullName}
-                />
-              </div>
-            </div>
-            <h4 className="text-slate-200 font-medium truncate">
-              {contact.fullName}
-            </h4>
-          </div>
-        </div>
-      ))}
+      {allContacts.map((contact) => <ConversationListItem key={contact._id} user={contact} />)}
+      {contactCursor && (
+        <button className="w-full rounded-lg px-3 py-2 text-sm text-cyan-300"
+          type="button" disabled={isContactLoading} onClick={() => getAllContacts(true)}>
+          Load more contacts
+        </button>
+      )}
     </>
   );
 };

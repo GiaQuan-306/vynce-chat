@@ -114,19 +114,21 @@ Lucide
 ⚙️ Installation
 ---
 ### 1️⃣ Clone the repository
+Use Node.js 24.5 or newer on the Node 24 LTS line, or Node.js 22.21 or newer on Node 22.
+
     git clone https://github.com/GiaQuan-306/vynce-chat.git
-    cd vynce
+    cd vynce-chat
 
 ### 2️⃣ Install dependencies
 Backend
 
     cd backend
-    npm install
+    npm ci
   
 Frontend
 
     cd frontend
-    npm install
+    npm ci
 
 ### 3️⃣ Environment Variables
 
@@ -168,6 +170,8 @@ Start frontend
 🌐 Deployment
 ---
 The application is deployed using: Render
+
+Set the Render Node version to a supported release and set `CLIENT_URL` to the public origin. Sessions created before this update require a new login. Chat images uploaded after the update use authenticated Cloudinary delivery. Existing chat images keep their original URLs until those assets are migrated.
 
 Live Demo: https://vynce-chat.onrender.com
 

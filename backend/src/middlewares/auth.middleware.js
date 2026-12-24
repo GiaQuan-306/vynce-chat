@@ -1,25 +1,20 @@
-import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import { activeSession, verifyToken } from "../lib/utils.js";
 
 export const protectRoute = async (req, res, next) => {
   try {
-    const token = req.cookies.jwt;
-    if (!token) {
-        return res.status(401).json({ message: "Unauthorized - No token provided" });
+    const claims = verifyToken(req.cookies.jwt);
+    if (!claims || !(await activeSession(claims))) {
+      return res.status(401).json({ message: "Session expired or invalid" });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    if (!decoded) {
-        return res.status(401).json({ message: "Unauthorized - Invalid token" }); 
-    }
-
-    const user = await User.findById(decoded.userId).select("-password"); // Exclude password
-    if (!user) return res.status(404).json({ message: "User not found" });
+    const user = await User.findById(claims.userId);
+    if (!user) return res.status(401).json({ message: "Session expired or invalid" });
 
     req.user = user;
     return next();
   } catch (error) {
-    console.error("Error in protectRoute middleware: ", error);
+    console.error("Error in protectRoute middleware:", error);
     return res.status(500).json({ message: "Internal server error" });
   }
 };

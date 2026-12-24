@@ -1,52 +1,20 @@
-import jwt from "jsonwebtoken";
 import User from "../models/User.js";
-import dotenv from "dotenv";
-
-dotenv.config();
+import { activeSession, verifyToken } from "../lib/utils.js";
 
 export const socketAuthMiddleware = async (socket, next) => {
   try {
-    const rawCookie = socket.handshake.headers.cookie;
-    if (!rawCookie) {
-      return next(new Error("No cookies found"));
+    const cookie = socket.handshake.headers.cookie?.split(";")
+      .map((part) => part.trim()).find((part) => part.startsWith("jwt="));
+    const claims = verifyToken(cookie?.slice(4));
+    if (!claims || !(await activeSession(claims)) || !(await User.exists({ _id: claims.userId }))) {
+      return next(new Error("Unauthorized"));
     }
 
-    // extract token from http-only cookies
-    const token = socket.handshake.headers.cookie
-      ?.split("; ")
-      .find((row) => row.startsWith("jwt="))
-      ?.split("=")[1];
-
-    if (!token) {
-      console.log("Socket connection rejected: No token provided");
-      return next(new Error("Unauthorized - No Token Provided"));
-    }
-
-    // verify the token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    if (!decoded) {
-      console.log("Socket connection rejected: Invalid token");
-      return next(new Error("Unauthorized - Invalid Token"));
-    }
-
-    // find the user fromdb
-    const user = await User.findById(decoded.userId).select("-password");
-    if (!user) {
-      console.log("Socket connection rejected: User not found");
-      return next(new Error("User not found"));
-    }
-
-    // attach user info to socket
-    socket.user = user;
-    socket.userId = user._id.toString();
-
-    console.log(
-      `Socket authenticated for user: ${user.fullName} (${user._id})`,
-    );
-
+    socket.data.userId = claims.userId;
+    socket.data.session = claims;
     return next();
   } catch (error) {
-    console.log("Error in socket authentication:", error.message);
-    return next(new Error("Unauthorized - Authentication failed"));
+    console.error("Socket authentication error:", error);
+    return next(new Error("Connection unavailable"));
   }
 };

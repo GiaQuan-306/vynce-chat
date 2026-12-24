@@ -1,48 +1,58 @@
 import { Server } from "socket.io";
-import http from "http";
+import http from "node:http";
 import express from "express";
-import dotenv from "dotenv";
+import "dotenv/config";
 import { socketAuthMiddleware } from "../middlewares/socket.auth.middleware.js";
-
-dotenv.config();
+import { activeSession } from "./utils.js";
 
 const app = express();
-
 const server = http.createServer(app);
 
 const io = new Server(server, {
-  cors: {
-    origin: process.env.CLIENT_URL,
-    credentials: true,
+  cors: { origin: process.env.CLIENT_URL, credentials: true },
+  allowRequest(req, done) {
+    const { origin, host, "sec-fetch-site": fetchSite } = req.headers;
+    const sameOrigin = fetchSite === "same-origin" && ["http:", "https:"].some(
+      (protocol) => origin === `${protocol}//${host}`,
+    );
+    done(null, origin ? origin === process.env.CLIENT_URL || sameOrigin : !fetchSite || fetchSite === "same-origin");
   },
 });
 
-// Apply socketAuthMiddleware to all socket connections
 io.use(socketAuthMiddleware);
 
-// Check if user is online or not
-export function getReceiverSocketId(userId) {
-  return userSocketMap[userId];
+export const userRoom = (userId) => `user:${userId}`;
+export const sessionRoom = (sessionId) => `session:${sessionId}`;
+
+function broadcastPresence() {
+  const users = [...io.sockets.adapter.rooms.keys()]
+    .filter((room) => room.startsWith("user:"))
+    .map((room) => room.slice(5));
+  io.emit("getOnlineUsers", users);
 }
 
-// Storing online users
-const userSocketMap = {}; // userId:socketId
-
-io.on("connection", (socket) => {
-  console.log("A user connected", socket.user?.fullName);
-
-  const userId = socket.userId;
-  userSocketMap[userId] = socket.id;
-
-  // io.emit() is used to send events to all connected clients
-  io.emit("getOnlineUsers", Object.keys(userSocketMap));
-
-  // with socket.on => listen for events from clients
+io.on("connection", async (socket) => {
+  const { userId, session } = socket.data;
+  const timer = setTimeout(() => socket.disconnect(true), Math.max(0, session.exp * 1000 - Date.now()));
   socket.on("disconnect", () => {
-    console.log("A user disconnected", socket.user?.fullName);
-    delete userSocketMap[userId];
-    io.emit("getOnlineUsers", Object.keys(userSocketMap));
+    clearTimeout(timer);
+    broadcastPresence();
   });
+
+  try {
+    await socket.join(sessionRoom(session.jti));
+    if (!(await activeSession(session)) || Date.now() >= session.exp * 1000) {
+      return socket.disconnect(true);
+    }
+    if (!socket.connected) return;
+
+    await socket.join(userRoom(userId));
+    broadcastPresence();
+    socket.emit("sessionReady");
+  } catch (error) {
+    console.error("Unable to initialize socket session:", error);
+    socket.disconnect(true);
+  }
 });
 
 export { app, server, io };
