@@ -56,8 +56,3 @@ io.on("connection", async (socket) => {
 });
 
 export { app, server, io };
-
-// Keep the existing message controller working until it switches to user rooms.
-export function getReceiverSocketId(userId) {
-  return io.sockets.adapter.rooms.get(userRoom(userId))?.values().next().value;
-}

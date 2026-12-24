@@ -1,109 +1,84 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useKeyboardSound from "../hooks/useKeyboardSound";
-import { useChatStore } from "../stores/useChatStore";
+import { emptyDraft, useChatStore } from "../stores/useChatStore";
 import toast from "react-hot-toast";
 import { XIcon, ImageIcon, SendIcon } from "lucide-react";
+import { readChatImage } from "../lib/readChatImage";
 
-export const MessageInput = () => {
+export const MessageInput = ({ userId }) => {
   const { playRandomKeyStrokeSound } = useKeyboardSound();
-  const [text, setText] = useState("");
-  const [imagePreview, setImagePreview] = useState(null);
+  const draft = useChatStore((state) => state.drafts[userId] ?? emptyDraft);
+  const { isSoundEnabled, sendMessage, setDraft } = useChatStore();
+  const sending = useChatStore((state) => Boolean(state.sendingByUser[userId]));
+  const [readingImage, setReadingImage] = useState(false);
+  const input = useRef(null);
+  const isMounted = useRef(false);
 
-  const fileInputRef = useRef(null);
+  useEffect(() => {
+    isMounted.current = true;
+    return () => { isMounted.current = false; };
+  }, []);
 
-  const { sendMessage, isSoundEnabled } = useChatStore();
+  async function submit(event) {
+    event.preventDefault();
+    if (sending || readingImage || (!draft.text.trim() && !draft.image)) return;
 
-  const handleSendMessage = (e) => {
-    e.preventDefault();
-    if (!text.trim() && !imagePreview) return;
-
-    if (isSoundEnabled) playRandomKeyStrokeSound();
-
-    sendMessage({
-      text: text.trim(),
-      image: imagePreview,
-    });
-    setText("");
-    setImagePreview(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
-
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file");
-      return;
+    const clientMessageId = draft.clientMessageId ?? crypto.randomUUID();
+    setDraft(userId, { clientMessageId });
+    const sent = await sendMessage(userId, { text: draft.text.trim(), image: draft.image, clientMessageId });
+    if (sent && useChatStore.getState().drafts[userId]?.clientMessageId === clientMessageId) {
+      setDraft(userId, emptyDraft);
+      if (input.current) input.current.value = "";
     }
+  }
 
-    const reader = new FileReader();
-    reader.onloadend = () => setImagePreview(reader.result);
-    reader.readAsDataURL(file);
-  };
-
-  const removeImage = () => {
-    setImagePreview(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
+  async function chooseImage(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setReadingImage(true);
+    try {
+      const image = await readChatImage(file);
+      if (isMounted.current) setDraft(userId, { image });
+    } catch (error) {
+      if (isMounted.current) toast.error(error.message);
+    } finally {
+      if (isMounted.current) setReadingImage(false);
+    }
+  }
 
   return (
-    <div className="p-4 border-t border-slate-700/50">
-      {imagePreview && (
-        <div className="max-w-3xl mx-auto mb-3 flex items-center">
-          <div className="relative">
-            <img
-              src={imagePreview}
-              alt="Preview"
-              className="w-20 h-20 object-cover rounded-lg border border-slate-700"
-            />
-            <button
-              onClick={removeImage}
-              className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-slate-200 hover:bg-slate-700"
-              type="button"
-            >
-              <XIcon className="w-4 h-4" />
-            </button>
-          </div>
+    <div className="shrink-0 border-t border-slate-700/50 p-3 sm:p-4">
+      {draft.image && (
+        <div className="relative mb-3 w-fit">
+          <img src={draft.image} alt="Attachment preview" className="size-20 rounded-lg object-cover" />
+          <button type="button" aria-label="Remove attachment" disabled={sending} onClick={() => setDraft(userId, { image: null })}
+            className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-slate-800">
+            <XIcon className="size-4" />
+          </button>
         </div>
       )}
-
-      <form
-        onSubmit={handleSendMessage}
-        className="max-w-3xl mx-auto flex space-x-4"
-      >
+      <form onSubmit={submit} className="mx-auto flex max-w-3xl gap-2">
         <input
-          type="text"
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            isSoundEnabled && playRandomKeyStrokeSound();
+          aria-label="Message"
+          value={draft.text}
+          maxLength={2000}
+          onChange={(event) => {
+            setDraft(userId, { text: event.target.value });
+            if (isSoundEnabled) playRandomKeyStrokeSound();
           }}
-          className="flex-1 bg-slate-800/50 border border-slate-700/50 rounded-lg py-2 px-4"
+          className="min-w-0 flex-1 rounded-lg border border-slate-700/50 bg-slate-800/50 px-3 py-2"
           placeholder="Type your message..."
         />
-
-        <input
-          type="file"
-          accept="image/*"
-          ref={fileInputRef}
-          onChange={handleImageChange}
-          className="hidden"
-        />
-
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          className={`bg-slate-800/50 text-slate-400 hover:text-slate-200 rounded-lg px-4 transition-colors ${
-            imagePreview ? "text-cyan-500" : ""
-          }`}
-        >
-          <ImageIcon className="w-5 h-5" />
+        <input type="file" accept="image/png,image/jpeg,image/webp" ref={input} onChange={chooseImage} className="hidden" />
+        <button type="button" aria-label="Attach image" disabled={sending || readingImage} onClick={() => input.current?.click()}
+          className="rounded-lg bg-slate-800/50 px-3 text-slate-300 disabled:opacity-50">
+          <ImageIcon className="size-5" />
         </button>
-        <button
-          type="submit"
-          disabled={!text.trim() && !imagePreview}
-          className="bg-gradient-to-r from-cyan-500 to-cyan-600 text-white rounded-lg px-4 py-2 font-medium hover:from-cyan-600 hover:to-cyan-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <SendIcon className="w-5 h-5" />
+        <button type="submit" aria-label={sending ? "Sending" : "Send message"}
+          disabled={sending || readingImage || (!draft.text.trim() && !draft.image)}
+          className="rounded-lg bg-cyan-700 px-3 text-white disabled:opacity-50">
+          <SendIcon className="size-5" />
         </button>
       </form>
     </div>

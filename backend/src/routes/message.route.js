@@ -4,6 +4,7 @@ import {
   getAllContacts,
   getChatPartners,
   getMessageByUserId,
+  getMessageImage,
 } from "../controllers/message.controller.js";
 import { protectRoute } from "../middlewares/auth.middleware.js";
 import { arcjetProtection } from "../middlewares/arcjet.middleware.js";
@@ -15,6 +16,8 @@ router.use(arcjetProtection, protectRoute); // Use arcjetProtection, protectRout
 router.get("/contacts", getAllContacts);
 
 router.get("/chats", getChatPartners);
+
+router.get("/media/:id", getMessageImage);
 
 router.get("/:id", getMessageByUserId);
 
